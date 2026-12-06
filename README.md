@@ -32,6 +32,10 @@ applied and the widget is loaded only once per page.
 | z-index | `Tawk_API.customStyle = {zIndex}` |
 | Visitor data (name, email, hash) | `Tawk_API.visitor` – set before loading, as required by tawk.to |
 
+The official snippet also sets `Tawk_LoadStart = new Date()`. The template leaves it out on purpose: the
+current widget code (loader, main bundle and its modules) does not read this variable, and sandboxed
+template code cannot create `Date` objects.
+
 ### Consent
 
 tawk.to has no consent API (only a consent form that can be enabled per widget in the dashboard). The
