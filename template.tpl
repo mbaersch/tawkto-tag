@@ -490,10 +490,18 @@ ___TEMPLATE_PARAMETERS___
               },
               {
                 "type": "GROUP",
-                "name": "grp_evFileUpload",
+                "name": "grp_evUnreadCountChanged",
                 "displayName": "Other",
                 "groupStyle": "NO_ZIPPY",
                 "subParams": [
+                  {
+                    "type": "CHECKBOX",
+                    "name": "evUnreadCountChanged",
+                    "checkboxText": "tawk_unread_count_changed – unread messages changed, adds tawk_unread_count (not in the tawk.to docs)",
+                    "simpleValueType": true,
+                    "defaultValue": false,
+                    "help": "onUnreadCountChanged"
+                  },
                   {
                     "type": "CHECKBOX",
                     "name": "evFileUpload",
@@ -1135,6 +1143,8 @@ const HOOKS = [
   { hook: 'onChatMessageAgent', param: 'evMessageAgent', event: 'chat_message_agent' },
   { hook: 'onChatMessageSystem', param: 'evMessageSystem', event: 'chat_message_system' },
   { hook: 'onFileUpload', param: 'evFileUpload', event: 'file_upload' },
+  { hook: 'onUnreadCountChanged', param: 'evUnreadCountChanged', event: 'unread_count_changed',
+    payload: function (count) { return { tawk_unread_count: count }; } },
   { hook: 'onTagsUpdated', param: 'evTagsUpdated', event: 'tags_updated', payload: tagsPayload },
   { hook: 'onTranscriptRequest', param: 'evTranscriptRequest', event: 'transcript_request' },
   { hook: 'onVisitorNameChanged', param: 'evVisitorNameChanged', event: 'visitor_name_changed' }
@@ -2353,6 +2363,45 @@ ___WEB_PERMISSIONS___
                 "mapValue": [
                   {
                     "type": 1,
+                    "string": "Tawk_API.onUnreadCountChanged"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
                     "string": "Tawk_API.onTagsUpdated"
                   },
                   {
@@ -3481,6 +3530,7 @@ scenarios:
     win.Tawk_API.onStatusChange('online');
     win.Tawk_API.onChatSatisfaction(1);
     win.Tawk_API.onAgentJoinChat({name: 'Agent Smith', position: 'Support', image: 'x.png', id: 'a-7'});
+    win.Tawk_API.onUnreadCountChanged(2);
 
     assertThat(dataLayer).isEqualTo([
       {event: 'tawk_chat_started', tawk_hook: 'onChatStarted'},
@@ -3488,7 +3538,8 @@ scenarios:
       {event: 'tawk_prechat_submit', tawk_hook: 'onPrechatSubmit'},
       {event: 'tawk_status_change', tawk_hook: 'onStatusChange', tawk_status: 'online'},
       {event: 'tawk_chat_satisfaction', tawk_hook: 'onChatSatisfaction', tawk_satisfaction: 1},
-      {event: 'tawk_agent_join_chat', tawk_hook: 'onAgentJoinChat', tawk_agent_id: 'a-7'}
+      {event: 'tawk_agent_join_chat', tawk_hook: 'onAgentJoinChat', tawk_agent_id: 'a-7'},
+      {event: 'tawk_unread_count_changed', tawk_hook: 'onUnreadCountChanged', tawk_unread_count: 2}
     ]);
 - name: Custom event prefix
   code: |-
@@ -3652,7 +3703,8 @@ setup: |-
     evChatSatisfaction: true,
     evPrechatSubmit: true,
     evOfflineSubmit: true,
-    evMessageVisitor: false
+    evMessageVisitor: false,
+    evUnreadCountChanged: true
   };
 
   const getType = require('getType');

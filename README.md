@@ -69,6 +69,7 @@ Each selected hook pushes `{event: '<prefix><name>', tawk_hook: '<hook>'}` (defa
 | `tawk_chat_message_visitor` | `onChatMessageVisitor` | | off |
 | `tawk_chat_message_agent` | `onChatMessageAgent` | | off |
 | `tawk_chat_message_system` | `onChatMessageSystem` | | off |
+| `tawk_unread_count_changed` | `onUnreadCountChanged` (not in the tawk.to docs, found in the widget code) | `tawk_unread_count` | off |
 | `tawk_file_upload` | `onFileUpload` | | off |
 | `tawk_tags_updated` | `onTagsUpdated` | `tawk_tags` | off |
 | `tawk_transcript_request` | `onTranscriptRequest` | | off |
@@ -79,6 +80,11 @@ never pushed to the dataLayer, only the fact that the event happened.
 
 Each tawk.to hook holds a single function. If the page already assigned one, the template calls it after its
 own handler, so existing code keeps working.
+
+The widget reads the hooks **once when it starts**; hooks assigned later are ignored. The template sets them
+before loading the widget, so events are only available if this template loads the widget. If tawk.to is
+also loaded by other code (e.g. a Custom HTML tag or a CMS plugin) and that code runs first, no events reach
+the dataLayer – remove the other integration.
 
 ## Actions
 
