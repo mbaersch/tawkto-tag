@@ -19,10 +19,11 @@ ___INFO___
     "LEAD_GENERATION"
   ],
   "brand": {
-    "id": "brand_dummy",
-    "displayName": "tawk.to (unofficial)"
+    "displayName": "mbaersch",
+    "id": "mbaersch",
+    "thumbnail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEUDqE79/v0AAAAAqFAA/wACqE4CqE5jyZGS2bIAdHQAfz9EvXqy5MkAvz8A/38Anjnof40CAAAAEHRSTlP9/wAWAZll//8CBP//BAL//S5CVAAAAstJREFUeNq1Vk1oE0EU/mY2mzQkmGwNKFT7s7YiLZaqFU+KtliwYIlVLx5sqSfpweQkPdXqUbC5CF6EUnKrhVCloqCpIFjqJUqUShVLscWCNGmp5rdZDzuzm51ssBffZea99817mW/fexOigknbJwQapgBc3RPHTB83Ew5o+h5+FWN7uXO9dkMAEC2wAFNuxP1pfUf1xdWwt9yPx8e2QhbAyI/3sMj0mUflKQi+QZTjSBsRaPx0hR/JYiMAOACgsXupEpBv3uIRqNwGG3kabGSA1l8xO0AhPskAV+pgKzM9OsBzL2YPKByJAQ5APrFkD8CzDwCFd3Oiih953xyISg7OmSZX2K+NmKqjPQ11ctA0jCmKoij3Dd3ZqqK5W/QrivldOruotmJo4Qjb9Nzhpvo06dpIMKXGbcZKsVVqopEObnxR9vv9HOAmvbM2AcwQUfqFm25aKOBXf0BaOI2KBeBc19d+OswsXoFEtj6nnOffAs3spnnaISTlwjiRKCt/BAWAS180atVNIcJqZaGMCR7BUa0maJVLVADw/wGefwGKVQGMQQn2TMpVr8lPUF5cIQHAThAJP/XdmxorYHCeISIhy8dwRgFgdoJ/CrfjITuR1QHkpB/wDcHJzBdoyYgJAMiNAyhOGCW8jF4O8Opttx/AmHKAW6PSdIZ1Vl7PseN+OzWPfJYV9yINJaw5gPOAhxfiTkaiRT62kyab19gdcSlDST23bhv+W7zNseKnpYFBIYdnwOh+55/l8hHklZG6jVxEGEHthwxd2ZcWBvqKSrHtM3Pk/NYO3jwLqOrRFqNZxq0B+j+qqqSgMKot2gwZQNaiesk9WbWvtr6XrCY/B4J2fvncddZypcJXO8DF2DIASQGw+TqVqPA7qTu960cN2uhh0T+U1UmT9OH2ri6wZvFfXhie393TLPHx2LR218X5kk8la1Pi61/t78Ff5am8QHYUPxwAAAAASUVORK5CYII\u003d"
   },
-  "description": "Unofficial tawk.to tag: loads the chat widget with optional consent check, pushes widget events (without personal data) to the dataLayer and calls the tawk.to JavaScript API (attributes, tags, events, login, widget commands).",
+  "description": "Unofficial tawk.to tag: loads chat widget with optional consent check, pushes widget events to dataLayer. Uses tawk.to JavaScript API (attributes, tags, events, login, widget commands).",
   "containerContexts": [
     "WEB"
   ]
@@ -35,10 +36,10 @@ ___TEMPLATE_PARAMETERS___
   {
     "type": "CHECKBOX",
     "name": "initEnabled",
-    "checkboxText": "Initialize tawk.to (load the chat widget)",
+    "checkboxText": "Initialize tawk.to (load chat widget script)",
     "simpleValueType": true,
     "defaultValue": false,
-    "help": "Fire once per page, e.g. on 'Initialization - All Pages'. Firing it again is safe: the widget is only loaded once."
+    "help": "Fire once per page, e.g. on \u0027Initialization - All Pages\u0027. Firing it again is safe: the widget is only loaded once."
   },
   {
     "type": "GROUP",
@@ -52,7 +53,7 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Property ID",
         "simpleValueType": true,
         "valueHint": "e.g. 5f1a2b3c4d5e6f7a8b9c0d1e",
-        "help": "From the widget code: embed.tawk.to/<b>PROPERTY-ID</b>/WIDGET-ID",
+        "help": "From widget code: embed.tawk.to/\u003cb\u003ePROPERTY-ID\u003c/b\u003e/WIDGET-ID",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -73,7 +74,7 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Widget ID",
         "simpleValueType": true,
         "valueHint": "e.g. 1h2i3j4k5 or default",
-        "help": "From the widget code: embed.tawk.to/PROPERTY-ID/<b>WIDGET-ID</b>",
+        "help": "From widget code: embed.tawk.to/PROPERTY-ID/\u003cb\u003eWIDGET-ID\u003c/b\u003e",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -102,7 +103,7 @@ ___TEMPLATE_PARAMETERS___
             "radioItems": [
               {
                 "value": "none",
-                "displayValue": "None (consent is handled by triggers or GTM's built-in consent checks)"
+                "displayValue": "None (consent is handled by triggers or GTM\u0027s built-in consent checks)"
               },
               {
                 "value": "gcm",
@@ -115,7 +116,7 @@ ___TEMPLATE_PARAMETERS___
             ],
             "simpleValueType": true,
             "defaultValue": "none",
-            "help": "tawk.to has no consent API. Without consent the widget is not loaded at all."
+            "help": "Without consent no widget is loaded."
           },
           {
             "type": "SELECT",
@@ -169,7 +170,7 @@ ___TEMPLATE_PARAMETERS___
             "displayName": "Consent granted",
             "simpleValueType": true,
             "valueHint": "{{tawk.to Consent}}",
-            "help": "Treated as granted for true, 1, \"true\", \"granted\" or \"yes\". To react to a later consent decision, fire this tag again (e.g. on the CMP's consent event).",
+            "help": "Treated as granted for true, 1, \"true\", \"granted\" or \"yes\". To react to a later consent decision, fire this tag again (e.g. on a CMP\u0027s consent event).",
             "valueValidators": [
               {
                 "type": "NON_EMPTY"
@@ -186,7 +187,7 @@ ___TEMPLATE_PARAMETERS___
           {
             "type": "CHECKBOX",
             "name": "stopOnRevoke",
-            "checkboxText": "Shut the widget down when consent is revoked (Tawk_API.shutdown)",
+            "checkboxText": "Shut widget down when consent is revoked (Tawk_API.shutdown)",
             "simpleValueType": true,
             "defaultValue": true,
             "help": "If consent is granted again on the same page, the widget is restarted with Tawk_API.start() unless auto-start is disabled.",
@@ -209,10 +210,10 @@ ___TEMPLATE_PARAMETERS___
           {
             "type": "CHECKBOX",
             "name": "autoStartDisabled",
-            "checkboxText": "Do not start the widget automatically",
+            "checkboxText": "Do not start widget automatically",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "Tawk_API.autoStart = false. The widget stays disconnected and hidden until the action 'Start widget' is fired."
+            "help": "Tawk_API.autoStart \u003d false. The widget stays disconnected and hidden until action \u0027Start widget\u0027 is fired."
           },
           {
             "type": "TEXT",
@@ -237,7 +238,7 @@ ___TEMPLATE_PARAMETERS___
             "checkboxText": "Set visitor data before loading",
             "simpleValueType": true,
             "defaultValue": false,
-            "help": "Tawk_API.visitor. Name and email are sent to tawk.to, not to the dataLayer. With secure mode enabled in tawk.to, a hash created on your server is required."
+            "help": "Tawk_API.visitor. Name and email are sent to tawk.to, but not to the dataLayer. With secure mode enabled in tawk.to, a hash created on your server is required."
           },
           {
             "type": "TEXT",
@@ -273,7 +274,7 @@ ___TEMPLATE_PARAMETERS___
             "displayName": "Hash (secure mode)",
             "simpleValueType": true,
             "valueHint": "{{tawk.to Hash}}",
-            "help": "HMAC-SHA256 of the email with the property's API key, created on your server.",
+            "help": "HMAC-SHA256 of email with the property\u0027s API key, created on your server.",
             "enablingConditions": [
               {
                 "paramName": "visitorEnabled",
@@ -293,10 +294,10 @@ ___TEMPLATE_PARAMETERS___
           {
             "type": "CHECKBOX",
             "name": "eventsEnabled",
-            "checkboxText": "Push widget events to the dataLayer",
+            "checkboxText": "Push widget events to dataLayer",
             "simpleValueType": true,
             "defaultValue": true,
-            "help": "One dataLayer event per selected hook, with the parameter tawk_hook. Form contents, message texts, names and email addresses are never pushed."
+            "help": "One dataLayer event per selected hook, with parameter tawk_hook. Form contents, message texts, names and email addresses are never pushed."
           },
           {
             "type": "TEXT",
@@ -304,7 +305,7 @@ ___TEMPLATE_PARAMETERS___
             "displayName": "Event name prefix",
             "simpleValueType": true,
             "valueHint": "tawk_",
-            "help": "Event names are <prefix><event>, e.g. tawk_chat_started.",
+            "help": "Event names are \u003cprefix\u003e\u003cevent\u003e, e.g. tawk_chat_started.",
             "enablingConditions": [
               {
                 "paramName": "eventsEnabled",
@@ -465,7 +466,7 @@ ___TEMPLATE_PARAMETERS___
                   {
                     "type": "CHECKBOX",
                     "name": "evMessageVisitor",
-                    "checkboxText": "tawk_chat_message_visitor – message from the visitor",
+                    "checkboxText": "tawk_chat_message_visitor – message from visitor",
                     "simpleValueType": true,
                     "defaultValue": false,
                     "help": "onChatMessageVisitor"
@@ -497,7 +498,7 @@ ___TEMPLATE_PARAMETERS___
                   {
                     "type": "CHECKBOX",
                     "name": "evUnreadCountChanged",
-                    "checkboxText": "tawk_unread_count_changed – unread messages changed, adds tawk_unread_count (not in the tawk.to docs)",
+                    "checkboxText": "tawk_unread_count_changed – unread messages changed, adds tawk_unread_count",
                     "simpleValueType": true,
                     "defaultValue": false,
                     "help": "onUnreadCountChanged"
@@ -529,7 +530,7 @@ ___TEMPLATE_PARAMETERS___
                   {
                     "type": "CHECKBOX",
                     "name": "evVisitorNameChanged",
-                    "checkboxText": "tawk_visitor_name_changed – visitor changed the name",
+                    "checkboxText": "tawk_visitor_name_changed – visitor changed name",
                     "simpleValueType": true,
                     "defaultValue": false,
                     "help": "onVisitorNameChanged"
@@ -625,7 +626,7 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Hash",
         "simpleValueType": true,
         "valueHint": "{{tawk.to Hash}}",
-        "help": "HMAC-SHA256 of the user ID with the property's API key, created on your server.",
+        "help": "HMAC-SHA256 of user ID with property\u0027s API key, created on your server.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
@@ -892,7 +893,7 @@ ___TEMPLATE_PARAMETERS___
         "checkboxText": "Custom event",
         "simpleValueType": true,
         "defaultValue": false,
-        "help": "Tawk_API.addEvent: shown in the visitor's timeline in tawk.to."
+        "help": "Tawk_API.addEvent: shown in visitor\u0027s timeline in tawk.to."
       },
       {
         "type": "TEXT",
@@ -1001,7 +1002,7 @@ ___TEMPLATE_PARAMETERS___
         ],
         "simpleValueType": true,
         "defaultValue": "maximize",
-        "help": "Start runs before, all other commands after the other actions of this tag.",
+        "help": "Start runs before all other commands \u0026 after other actions of this tag.",
         "enablingConditions": [
           {
             "paramName": "widgetCommandEnabled",
@@ -1038,7 +1039,7 @@ const MAX_ATTRIBUTES = 50;
 const MAX_ATTRIBUTE_LENGTH = 255;
 
 // templateStorage is shared by all tags built from this template on the same
-// page. It keeps the loading state, the consent state and the buffer for
+// page. It keeps loading state, consent state and the buffer for
 // Tawk_API method calls across tag executions.
 const KEY_CONFIGURED = 'configured';
 const KEY_LOADED = 'loaded';
@@ -1120,9 +1121,7 @@ function resultLogger(method) {
   };
 }
 
-// Widget hooks that can be forwarded to the dataLayer. The payload function
-// only returns values without personal data; form contents, message texts,
-// names and email addresses are never forwarded.
+// Widget hooks that can be forwarded to dataLayer. 
 const HOOKS = [
   { hook: 'onBeforeLoad', param: 'evBeforeLoad', event: 'before_load' },
   { hook: 'onLoad', param: 'evLoad', event: 'load' },
@@ -1153,7 +1152,7 @@ const HOOKS = [
 /* ---------- Tawk_API method calls ---------- */
 
 // Tawk_API methods only work after the widget has loaded (onLoad). Calls are
-// buffered until then and replayed by drainPendingCalls().
+// buffered and replayed by drainPendingCalls().
 function isWidgetReady() {
   if (templateStorage.getItem(KEY_STOPPED)) return false;
   if (templateStorage.getItem(KEY_LOADED)) return true;
@@ -1175,8 +1174,7 @@ function invokeTawk(method, args) {
   }
 }
 
-// Arguments are kept without callbacks so they can be stored in the buffer;
-// methods with a result callback get it added when they are invoked.
+// Arguments are kept without callbacks so they can be buffered
 const METHODS_WITH_CALLBACK = ['setAttributes', 'addEvent', 'addTags', 'removeTags', 'login', 'logout',
   'switchWidget'];
 
@@ -1223,8 +1221,6 @@ function pushEvent(def, arg) {
   log('dataLayer push', ev);
 }
 
-// Each hook holds a single function. A function the page already assigned
-// is called after the template's own handler.
 function installHook(hook, handler) {
   const path = 'Tawk_API.' + hook;
   const existing = copyFromWindow(path);
@@ -1287,7 +1283,6 @@ function scriptUrl() {
 }
 
 // Loads the widget, or restarts it after consent was revoked and granted again
-// on the same page. done(success) is optional.
 function loadOrResume(done) {
   if (templateStorage.getItem(KEY_STOPPED)) {
     templateStorage.setItem(KEY_STOPPED, false);
@@ -1300,8 +1295,7 @@ function loadOrResume(done) {
     return;
   }
   const url = scriptUrl();
-  // The cache token makes sure the script is only injected once per page.
-  // Tawk_API methods become available with onLoad, not with this callback.
+  // cache token makes sure the script is only injected once per page
   injectScript(url, function () {
     log('widget script loaded', url);
     if (done) done(true);
@@ -3492,7 +3486,7 @@ ___WEB_PERMISSIONS___
 ___TESTS___
 
 scenarios:
-- name: Init sets the configuration before loading and reports success
+- name: Init sets configuration before loading and reports success
   code: |-
     runCode(initData);
 
@@ -3568,7 +3562,7 @@ scenarios:
 
     assertThat(!!win.Tawk_API.onChatStarted).isEqualTo(false);
     assertThat(dataLayer).isEqualTo([]);
-- name: Actions are buffered until onLoad and run in the documented order
+- name: Actions are buffered until onLoad and run in documented order
   code: |-
     initData.loginEnabled = true;
     initData.loginAction = 'login';
@@ -3640,7 +3634,7 @@ scenarios:
 
     listener('analytics_storage', true);
     assertThat(injected).isEqualTo(['https://embed.tawk.to/prop123/widgetA']);
-- name: Manual consent "false" does not load the widget
+- name: Manual consent false does not load widget
   code: |-
     initData.consentMode = 'manual';
     initData.manualConsent = 'false';
@@ -3648,7 +3642,7 @@ scenarios:
     runCode(initData);
 
     assertThat(injected).isEqualTo([]);
-- name: Revoked consent shuts the widget down, granted again restarts it
+- name: Revoked consent shuts widget down, granted again restarts it
   code: |-
     initData.consentMode = 'gcm';
     initData.gcmConsentType = 'analytics_storage';
@@ -3717,7 +3711,6 @@ setup: |-
       for (let i = 0; i < args.length; i++) {
         if (args[i] === undefined) break;
         if (i === args.length - 1 || args[i + 1] === undefined) {
-          // a trailing function is the result callback
           if (getType(args[i]) === 'function') {
             tawkCallbacks++;
             break;
@@ -3775,4 +3768,6 @@ setup: |-
 
 ___NOTES___
 
-Source: https://github.com/mbaersch/tawkto-tag
+Created on 05.12.2026, 18:42:01
+
+
