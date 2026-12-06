@@ -1047,6 +1047,8 @@ const KEY_LISTENER = 'consentListener';
 const KEY_STOPPED = 'stoppedByConsent';
 const KEY_AUTOSTART_OFF = 'autoStartDisabled';
 const KEY_PENDING = 'pendingCalls';
+const KEY_REQUESTED = 'scriptRequested';
+const KEY_REVOKE_PENDING = 'revokedBeforeLoad';
 
 let hasError = false;
 
@@ -1236,6 +1238,13 @@ function installHooks() {
     if (def.hook === 'onLoad') {
       installHook('onLoad', function () {
         templateStorage.setItem(KEY_LOADED, true);
+        if (templateStorage.getItem(KEY_REVOKE_PENDING)) {
+          templateStorage.setItem(KEY_REVOKE_PENDING, false);
+          invokeTawk('shutdown');
+          templateStorage.setItem(KEY_STOPPED, true);
+          log('consent revoked while loading: Tawk_API.shutdown() called');
+          return;
+        }
         if (forward) pushEvent(def);
         drainPendingCalls();
       });
@@ -1284,6 +1293,7 @@ function scriptUrl() {
 
 // Loads the widget, or restarts it after consent was revoked and granted again
 function loadOrResume(done) {
+  templateStorage.setItem(KEY_REVOKE_PENDING, false);
   if (templateStorage.getItem(KEY_STOPPED)) {
     templateStorage.setItem(KEY_STOPPED, false);
     if (!templateStorage.getItem(KEY_AUTOSTART_OFF)) {
@@ -1295,6 +1305,7 @@ function loadOrResume(done) {
     return;
   }
   const url = scriptUrl();
+  templateStorage.setItem(KEY_REQUESTED, true);
   // cache token makes sure the script is only injected once per page
   injectScript(url, function () {
     log('widget script loaded', url);
@@ -1306,8 +1317,12 @@ function loadOrResume(done) {
 }
 
 function revokeConsent() {
-  if (!templateStorage.getItem(KEY_LOADED) || templateStorage.getItem(KEY_STOPPED)) return;
-  if (!data.stopOnRevoke) return;
+  if (!data.stopOnRevoke || templateStorage.getItem(KEY_STOPPED)) return;
+  if (!templateStorage.getItem(KEY_LOADED)) {
+    // Tawk_API.shutdown only works after onLoad; the onLoad hook applies it.
+    if (templateStorage.getItem(KEY_REQUESTED)) templateStorage.setItem(KEY_REVOKE_PENDING, true);
+    return;
+  }
   invokeTawk('shutdown');
   templateStorage.setItem(KEY_STOPPED, true);
   log('consent revoked: Tawk_API.shutdown() called');
@@ -3663,6 +3678,48 @@ scenarios:
 
     listener('analytics_storage', true);
     assertThat(tawkCalls).isEqualTo([['shutdown'], ['start', {showWidget: true}], ['maximize']]);
+- name: Consent revoked while loading shuts widget down on onLoad
+  code: |-
+    initData.consentMode = 'gcm';
+    initData.gcmConsentType = 'analytics_storage';
+    initData.autoStartDisabled = false;
+    let listener;
+    mock('isConsentGranted', function (type) {
+      return true;
+    });
+    mock('addConsentListener', function (type, fn) {
+      listener = fn;
+    });
+
+    runCode(initData);
+    listener('analytics_storage', false);
+    assertThat(tawkCalls).isEqualTo([]);
+
+    win.Tawk_API.onLoad();
+    assertThat(tawkCalls).isEqualTo([['shutdown']]);
+    assertThat(dataLayer.length).isEqualTo(0);
+
+    listener('analytics_storage', true);
+    assertThat(tawkCalls).isEqualTo([['shutdown'], ['start', {showWidget: true}]]);
+- name: Consent revoked and granted again while loading keeps widget running
+  code: |-
+    initData.consentMode = 'gcm';
+    initData.gcmConsentType = 'analytics_storage';
+    let listener;
+    mock('isConsentGranted', function (type) {
+      return true;
+    });
+    mock('addConsentListener', function (type, fn) {
+      listener = fn;
+    });
+
+    runCode(initData);
+    listener('analytics_storage', false);
+    listener('analytics_storage', true);
+    win.Tawk_API.onLoad();
+
+    assertThat(tawkCalls).isEqualTo([]);
+    assertThat(dataLayer[0].event).isEqualTo('tawk_load');
 setup: |-
   // templateStorage is shared per page; every scenario starts without state
   const templateStorage = require('templateStorage');

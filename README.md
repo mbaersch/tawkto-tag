@@ -48,12 +48,15 @@ template therefore controls **whether the widget is loaded at all**:
 | Manual | A value such as a variable: `true`, `1`, `"true"`, `"granted"` or `"yes"` count as granted. Fire the tag again after a consent decision to apply it. |
 
 If the widget is loaded and consent is revoked, it is shut down with `Tawk_API.shutdown()` (can be switched
-off). If consent is granted again on the same page, it restarts with `Tawk_API.start()` unless auto-start
-is disabled.
+off). If consent is revoked while the widget is still loading, it is shut down as soon as it has loaded. If
+consent is granted again on the same page, it restarts with `Tawk_API.start()` unless auto-start is
+disabled.
 
 ## Events to dataLayer
 
 Each selected hook pushes `{event: '<prefix><name>', tawk_hook: '<hook>'}` (default prefix `tawk_`):
+
+![tawk.to events in Tag Assistant](res/datalayer-example.png)
 
 | Event | Hook | Additional parameter | Default |
 |---|---|---|---|
@@ -135,7 +138,7 @@ tests*). For quick local checks of the template logic there is a Node runner wit
 the sandbox APIs:
 
 ```bash
-node dev/run-tests.js            # VERBOSE=1 also prints the logToConsole output
+node res/run-tests.js            # VERBOSE=1 also prints the logToConsole output
 ```
 
 It does not replace the test run in GTM: the real sandbox, permissions and API behavior are only checked

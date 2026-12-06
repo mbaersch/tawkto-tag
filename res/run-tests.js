@@ -3,7 +3,7 @@
 // assertThat, runCode). It checks the template logic only; the real GTM
 // sandbox and permission checks still need the test run in the template editor.
 //
-// Usage: node dev/run-tests.js [template.tpl]   (VERBOSE=1 shows logToConsole)
+// Usage: node res/run-tests.js [template.tpl]   (VERBOSE=1 shows logToConsole)
 const fs = require('fs');
 const path = require('path');
 const util = require('util');
