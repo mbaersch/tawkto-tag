@@ -901,9 +901,17 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Event name",
         "simpleValueType": true,
         "valueHint": "e.g. requested-quote",
+        "help": "Up to 50 letters, digits or dashes. Underscores, spaces and dots are sent as dashes (add_to_cart becomes add-to-cart). Same rule for metadata keys.",
         "valueValidators": [
           {
             "type": "NON_EMPTY"
+          },
+          {
+            "type": "REGEX",
+            "args": [
+              "^\\s*[A-Za-z0-9_. -]{1,50}\\s*$|^.*\\{\\{.+\\}\\}.*$"
+            ],
+            "errorMessage": "Up to 50 letters, digits, dashes, underscores, spaces or dots."
           }
         ],
         "enablingConditions": [
@@ -1082,22 +1090,28 @@ function isTruthyConsent(value) {
   return s === 'true' || s === 'granted' || s === '1' || s === 'yes';
 }
 
-function isValidAttributeKey(key) {
-  const allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
-  if (key.length === 0) return false;
-  for (let i = 0; i < key.length; i++) {
-    if (allowed.indexOf(key.charAt(i)) < 0) return false;
+const NAME_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+const MAX_NAME_LENGTH = 50;
+
+function hasOnlyChars(s, allowed) {
+  for (let i = 0; i < s.length; i++) {
+    if (allowed.indexOf(s.charAt(i)) < 0) return false;
   }
   return true;
 }
 
-function tableToObject(rows, keyName, valueName) {
-  const result = {};
-  (rows || []).forEach(function (row) {
-    const key = str(row[keyName]).trim();
-    if (key !== '') result[key] = str(row[valueName]);
-  });
-  return result;
+// Same rule as the widget's own check in setAttributes.
+function isValidAttributeKey(key) {
+  return key.length > 0 && key.length <= MAX_NAME_LENGTH && hasOnlyChars(key, NAME_CHARS + '_');
+}
+
+// tawk.to's server rejects underscores, spaces and dots in event names and
+// metadata keys (INVALID_EVENT_NAME / INVALID_ATTRIBUTES); they become dashes,
+// so GA4 names like add_to_cart work. Returns undefined if still invalid.
+function toEventKey(name) {
+  const s = str(name).trim().split('_').join('-').split(' ').join('-').split('.').join('-');
+  if (s.length === 0 || s.length > MAX_NAME_LENGTH || !hasOnlyChars(s, NAME_CHARS)) return undefined;
+  return s;
 }
 
 function tableToList(rows, name) {
@@ -1358,7 +1372,8 @@ function buildAttributes() {
     const key = str(row.key).trim();
     if (key === '') return;
     if (!isValidAttributeKey(key)) {
-      fail('attribute "' + key + '" skipped: only letters, digits and dashes are allowed');
+      fail('attribute "' + key + '" skipped: only letters, digits, dashes and underscores (max. ' +
+        MAX_NAME_LENGTH + ' characters) are allowed');
       return;
     }
     if (count >= MAX_ATTRIBUTES) {
@@ -1375,6 +1390,21 @@ function buildAttributes() {
   });
   if (isSet(data.attributesHash)) attributes.hash = str(data.attributesHash);
   return count > 0 || isSet(data.attributesHash) ? attributes : undefined;
+}
+
+function buildEventMetadata() {
+  const metadata = {};
+  (data.customEventMetadata || []).forEach(function (row) {
+    if (!isSet(row.key)) return;
+    const key = toEventKey(row.key);
+    if (key === undefined) {
+      fail('metadata "' + str(row.key).trim() + '" skipped: key must have 1 to ' + MAX_NAME_LENGTH +
+        ' letters, digits or dashes');
+      return;
+    }
+    metadata[key] = str(row.value);
+  });
+  return metadata;
 }
 
 function runActions() {
@@ -1419,11 +1449,15 @@ function runActions() {
   }
 
   if (data.customEventEnabled) {
-    if (isSet(data.customEventName)) {
-      const metadata = tableToObject(data.customEventMetadata, 'key', 'value');
-      callTawk('addEvent', [str(data.customEventName), metadata]);
+    const eventName = toEventKey(data.customEventName);
+    if (eventName !== undefined) {
+      if (eventName !== str(data.customEventName).trim()) {
+        log('event name "' + str(data.customEventName).trim() + '" sent as "' + eventName + '"');
+      }
+      callTawk('addEvent', [eventName, buildEventMetadata()]);
     } else {
-      fail('addEvent skipped: empty event name');
+      fail('addEvent skipped: event name must have 1 to ' + MAX_NAME_LENGTH +
+        ' letters, digits or dashes', data.customEventName);
     }
   }
 
@@ -3622,6 +3656,37 @@ scenarios:
     runCode({attributesEnabled: true, attributes: [{key: 'bad key', value: 'x'}, {key: 'ok', value: 'y'}]});
 
     assertThat(tawkCalls).isEqualTo([['setAttributes', {ok: 'y'}]]);
+    assertApi('gtmOnFailure').wasCalled();
+- name: Attribute keys allow underscores up to 50 characters
+  code: |-
+    widgetLoaded = true;
+    const long = '12345678901234567890123456789012345678901234567890';
+
+    runCode({attributesEnabled: true, attributes: [{key: 'utm_source', value: 'x'}, {key: long, value: 'y'},
+      {key: long + '1', value: 'z'}]});
+
+    assertThat(tawkCalls[0][1]).isEqualTo({utm_source: 'x', '12345678901234567890123456789012345678901234567890': 'y'});
+    assertApi('gtmOnFailure').wasCalled();
+- name: Event name and metadata keys are converted to dashes
+  code: |-
+    widgetLoaded = true;
+
+    runCode({customEventEnabled: true, customEventName: 'add_to_cart', customEventMetadata: [
+      {key: 'item_id', value: 'A-1'}, {key: 'page type', value: 'pdp'}]});
+
+    assertThat(tawkCalls).isEqualTo([['addEvent', 'add-to-cart', {'item-id': 'A-1', 'page-type': 'pdp'}]]);
+    assertApi('gtmOnSuccess').wasCalled();
+- name: Invalid event name or metadata key is skipped and fails the tag
+  code: |-
+    widgetLoaded = true;
+
+    runCode({customEventEnabled: true, customEventName: 'größe', customEventMetadata: []});
+    runCode({customEventEnabled: true, customEventName: 'ok', customEventMetadata: [{key: 'ä', value: '1'},
+      {key: 'b', value: '2'}]});
+    runCode({customEventEnabled: true, customEventName: '123456789012345678901234567890123456789012345678901',
+      customEventMetadata: []});
+
+    assertThat(tawkCalls).isEqualTo([['addEvent', 'ok', {b: '2'}]]);
     assertApi('gtmOnFailure').wasCalled();
 - name: Login without hash is not sent
   code: |-

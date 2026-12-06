@@ -102,14 +102,23 @@ Actions run in this order, independent of their order in the tag:
 | 1 | Start widget | `Tawk_API.start({showWidget: true})` |
 | 2 | Login / logout | `Tawk_API.login({userId, hash, name, email, phone})` / `Tawk_API.logout()` |
 | 3 | Switch widget | `Tawk_API.switchWidget({propertyId, widgetId})` |
-| 4 | Attributes (table) | `Tawk_API.setAttributes({...})` – max. 50 keys (letters, digits, dashes), values up to 255 characters |
+| 4 | Attributes (table) | `Tawk_API.setAttributes({...})` – max. 50 keys (letters, digits, dashes, underscores; up to 50 characters), values up to 255 characters |
 | 5 | Add / remove tags (tables) | `Tawk_API.addTags([...])` / `Tawk_API.removeTags([...])` |
-| 6 | Custom event | `Tawk_API.addEvent(name, metadata)` – shown in the visitor's timeline in tawk.to |
+| 6 | Custom event | `Tawk_API.addEvent(name, metadata)` – shown in the visitor's timeline in tawk.to, see [Event names](#event-names) |
 | 7 | Widget command | `maximize`, `minimize`, `toggle`, `popup`, `showWidget`, `hideWidget`, `toggleVisibility`, `endChat`, `shutdown` |
 
 `login` and setting name or email via attributes require **secure mode**: an HMAC-SHA256 hash created on
 your server with the property's API key (see the [tawk.to docs](https://developer.tawk.to/jsapi/)). The
 template only passes the hash on, e.g. from a dataLayer variable your backend fills.
+
+### Event names
+
+tawk.to only accepts event names and metadata keys of up to 50 letters, digits or dashes. Other names are
+rejected by tawk.to's server (`INVALID_EVENT_NAME`, `INVALID_ATTRIBUTES`), without any error in the tag. The
+template therefore converts underscores, spaces and dots to dashes, so GA4 event names work, e.g. with
+`{{Event}}`: `add_to_cart` is sent as `add-to-cart`. Names that are still invalid (e.g. with umlauts or more
+than 50 characters) are skipped and make the tag report *Failed*. Attribute keys of `setAttributes` may
+contain underscores and are sent unchanged.
 
 tawk.to API methods only work after the widget has loaded. The template buffers all actions and sends them
 when `onLoad` fires – no tag sequencing needed. If the widget was loaded in another way, the template
