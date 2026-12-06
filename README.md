@@ -11,6 +11,8 @@ It replaces the Custom HTML snippets from the tawk.to help center:
 
 This template is not affiliated with or supported by tawk.to.
 
+![Template Status](https://img.shields.io/badge/Community%20Template%20Gallery%20Status-submitted-orange) ![Repo Size](https://img.shields.io/github/repo-size/mbaersch/tawkto-tag) ![License](https://img.shields.io/github/license/mbaersch/tawkto-tag)
+
 ## Setup
 
 1. Import `template.tpl` in GTM under *Templates → Tag Templates → New → ⋮ → Import*.
