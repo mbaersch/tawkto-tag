@@ -1,5 +1,7 @@
 homepage: "https://github.com/mbaersch/tawkto-tag"
 documentation: "https://github.com/mbaersch/tawkto-tag#readme"
 versions:
+  - sha: 854e38a52565d4a82fc514959b8bbf3b606a3306
+    changeNotes: Event for onUnreadCountChanged; documentation of hook timing.
   - sha: c95b9c0e1af76ee99522441e5b20d698ece9d569
     changeNotes: Initial release.
