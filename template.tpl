@@ -573,128 +573,111 @@ ___TEMPLATE_PARAMETERS___
         "help": "Tawk_API.login / Tawk_API.logout (secure mode)."
       },
       {
-        "type": "RADIO",
-        "name": "loginAction",
-        "displayName": "Action",
-        "radioItems": [
+        "type": "GROUP",
+        "name": "grpLogin",
+        "displayName": "",
+        "groupStyle": "NO_ZIPPY",
+        "subParams": [
           {
-            "value": "login",
-            "displayValue": "Login"
+            "type": "RADIO",
+            "name": "loginAction",
+            "displayName": "Action",
+            "radioItems": [
+              {
+                "value": "login",
+                "displayValue": "Login"
+              },
+              {
+                "value": "logout",
+                "displayValue": "Logout"
+              }
+            ],
+            "simpleValueType": true,
+            "defaultValue": "login"
           },
           {
-            "value": "logout",
-            "displayValue": "Logout"
+            "type": "TEXT",
+            "name": "loginUserId",
+            "displayName": "User ID",
+            "simpleValueType": true,
+            "valueHint": "{{User ID}}",
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "enablingConditions": [
+              {
+                "paramName": "loginAction",
+                "paramValue": "login",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "loginHash",
+            "displayName": "Hash",
+            "simpleValueType": true,
+            "valueHint": "{{tawk.to Hash}}",
+            "help": "HMAC-SHA256 of user ID with property\u0027s API key, created on your server.",
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ],
+            "enablingConditions": [
+              {
+                "paramName": "loginAction",
+                "paramValue": "login",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "loginName",
+            "displayName": "Name",
+            "simpleValueType": true,
+            "enablingConditions": [
+              {
+                "paramName": "loginAction",
+                "paramValue": "login",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "loginEmail",
+            "displayName": "Email",
+            "simpleValueType": true,
+            "enablingConditions": [
+              {
+                "paramName": "loginAction",
+                "paramValue": "login",
+                "type": "EQUALS"
+              }
+            ]
+          },
+          {
+            "type": "TEXT",
+            "name": "loginPhone",
+            "displayName": "Phone",
+            "simpleValueType": true,
+            "enablingConditions": [
+              {
+                "paramName": "loginAction",
+                "paramValue": "login",
+                "type": "EQUALS"
+              }
+            ]
           }
         ],
-        "simpleValueType": true,
-        "defaultValue": "login",
         "enablingConditions": [
           {
             "paramName": "loginEnabled",
             "paramValue": true,
-            "type": "EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "loginUserId",
-        "displayName": "User ID",
-        "simpleValueType": true,
-        "valueHint": "{{User ID}}",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ],
-        "enablingConditions": [
-          {
-            "paramName": "loginEnabled",
-            "paramValue": true,
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "loginAction",
-            "paramValue": "login",
-            "type": "EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "loginHash",
-        "displayName": "Hash",
-        "simpleValueType": true,
-        "valueHint": "{{tawk.to Hash}}",
-        "help": "HMAC-SHA256 of user ID with property\u0027s API key, created on your server.",
-        "valueValidators": [
-          {
-            "type": "NON_EMPTY"
-          }
-        ],
-        "enablingConditions": [
-          {
-            "paramName": "loginEnabled",
-            "paramValue": true,
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "loginAction",
-            "paramValue": "login",
-            "type": "EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "loginName",
-        "displayName": "Name",
-        "simpleValueType": true,
-        "enablingConditions": [
-          {
-            "paramName": "loginEnabled",
-            "paramValue": true,
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "loginAction",
-            "paramValue": "login",
-            "type": "EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "loginEmail",
-        "displayName": "Email",
-        "simpleValueType": true,
-        "enablingConditions": [
-          {
-            "paramName": "loginEnabled",
-            "paramValue": true,
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "loginAction",
-            "paramValue": "login",
-            "type": "EQUALS"
-          }
-        ]
-      },
-      {
-        "type": "TEXT",
-        "name": "loginPhone",
-        "displayName": "Phone",
-        "simpleValueType": true,
-        "enablingConditions": [
-          {
-            "paramName": "loginEnabled",
-            "paramValue": true,
-            "type": "EQUALS"
-          },
-          {
-            "paramName": "loginAction",
-            "paramValue": "login",
             "type": "EQUALS"
           }
         ]
@@ -3890,6 +3873,6 @@ setup: |-
 
 ___NOTES___
 
-Created on 05.12.2026, 18:42:01
+Created on 07.12.2026, 23:04:30
 
 
