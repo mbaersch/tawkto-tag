@@ -1,5 +1,5 @@
 homepage: "https://github.com/mbaersch/tawkto-tag"
 documentation: "https://github.com/mbaersch/tawkto-tag#readme"
 versions:
-  - sha: bbb5ca2695d546f7a5a73de6572f9840b54b2110
+  - sha: ba69a776d33771b176a76309583ae4c64f0fd2af
     changeNotes: Initial release.
